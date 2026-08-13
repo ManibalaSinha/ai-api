@@ -13,8 +13,8 @@ Designed to simulate a **real-world enterprise AI service** for knowledge retrie
 
 ##  Key Impact
 
-* Reduced hallucinated responses by **~40–60%** using RAG-based context injection
-* Achieved **sub-second response latency (~400–600ms)** for cached queries
+* Reduced hallucinated responses using RAG-based context injection
+* Achieved **sub-second response latency for cached queries
 * Designed modular services enabling **independent scaling of RAG, agent, and LLM layers**
 * Implemented full tracing using LangSmith for **debugging and performance monitoring**
 
