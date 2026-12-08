@@ -4,21 +4,19 @@ from app.services import embeddings, vector_store#Imports the embeddings and vec
 import os#Imports the operating system module.Where: Used to work with file paths and directories.Why: os allows the application to create a folder and build safe file paths.
 router = APIRouter()#Creates a FastAPI route group.Where: Registers endpoints for the upload feature.Why: Keeps the upload routes separate and allows them to be included in the main application.
 
-UPLOAD_FOLDER = "uploaded_docs"#Defines the upload folder name.Where: Set globally in this file.Why: It specifies a common directory where uploaded documents will be stored.
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)#Creates the upload directory if it does not already exist.Where: Runs when the module is loaded.Why: It ensures the application has a valid destination folder before a file is uploaded.
-
+UPLOAD_FOLDER = "uploaded_docs"#Defines the folder name used to store uploaded documents. Where: At module level in app/routes/upload.py. Why: It provides one shared location for saved upload files.
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)#Creates the upload folder if it does not exist. Where: Runs when app/routes/upload.py is loaded. Why: It ensures uploaded files have a valid destination directory.
 @router.post("/")#Declares an HTTP POST endpoint at /upload.Where: Runs on requests that send a file to the upload URL.Why: File uploads are typically handled through POST requests.
 async def upload_document(file: UploadFile = File(...)):#Defines an asynchronous endpoint handler that requires a file named file.Where: Executes after a valid uploaded file reaches /upload.Why: Asynchronous handling is suitable for file I/O and allows FastAPI to process uploads without blocking the event loop.
     # Save uploaded file
-    file_path = os.path.join(UPLOAD_FOLDER, file.filename)
+    file_path = os.path.join(UPLOAD_FOLDER, file.filename)#Builds the full path for the uploaded file. Where: Inside upload_document, before the file is saved. Why: It combines the upload folder name with the original filename.
     with open(file_path, "wb") as f:#Opens a destination file beneath app/uploads in binary-write mode.Where: Uses the uploaded file’s original filename as the destination name.Why: Creates or overwrites the saved file and prevents text encoding from altering its contents.
-        f.write(await file.read())#Writes the uploaded bytes to disk.Where: Inside the open file context.Why: Persists the upload for later indexing or retrieval
-
+        f.write(await file.read())#Reads the uploaded file and writes its bytes to disk. Where: Inside the open-file block. Why: It saves the uploaded document for later text extraction.
     # Extract text (simplified for now)
-    text = embeddings.extract_text(file_path)
+    text = embeddings.extract_text(file_path)#Extracts text from the saved document. Where: Inside upload_document, after saving the file. Why: It converts the uploaded document into text that can be processed.
 
     # Chunk and embed
-    chunks = embeddings.chunk_text(text)
+    chunks = embeddings.chunk_text(text)#Splits the extracted text into smaller chunks. Where: Inside upload_document, after text extraction. Why: Chunking makes the document easier to embed and retrieve.
     ids = vector_store.add_chunks(chunks)#Adds the text chunks to the vector store.Where: Calls the vector-store service.Why: Storing embeddings or chunk data allows the application to retrieve relevant document content later.
 
     return {"filename": file.filename, "chunks_added": len(chunks), "vector_ids": ids}#Returns a JSON response containing the filename and upload status.
