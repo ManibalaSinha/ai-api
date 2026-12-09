@@ -31,5 +31,5 @@ def generate_caption(image_bytes: bytes) -> str:#Defines a function accepting ra
         
         return caption#Returns the generated caption string.Where: After decoding.Why: Provides the final result to the caller.
     except Exception:# Catches any unexpected exception and stores it in e.Where: At the end of generate_caption().Why: Converts lower-level errors into a consistent application-level exception.
-        logger.exception("Caption generation failed")#Logs the message and full exception traceback.Where: Inside the except block, before the error response.Why: Lets you diagnose the failure in server logs without exposing technical details to the API caller.
-        raise RuntimeError(f"Caption generation failed")#Raises a RuntimeError containing the original exception message.Where: Inside the exception handler.Why: Gives callers a clear caption-generation failure while preserving the underlying reason.
+        
+        raise RuntimeError("Caption generation failed")#Raises a RuntimeError containing the original exception message.Where: Inside the exception handler.Why: Gives callers a clear caption-generation failure while preserving the underlying reason.
