@@ -1,16 +1,13 @@
 import os#Imports Python’s operating-system interface module.Where: This module is used at the top of the file and inside extract_text().Why: It provides file-path manipulation, environment-variable access, and platform-independent path handling.
 from typing import List#Imports the List type annotation.Where: Used in chunk_text() and embed_text() return types.Why: Makes the function contracts clearer by indicating that each function returns a list.
 from openai import OpenAI#Imports the official OpenAI Python client class.Where: Used to create the global client instance.Why: Allows the application to call OpenAI APIs for embedding generation.
-
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))#Creates a global OpenAI API client.Where: Initialized when this Python module is imported, then reused by embed_text().Why: Centralizes authentication and avoids creating a new API client for every embedding request. os.getenv("OPENAI_API_KEY") reads the API key from the environment rather than hardcoding it in the source.
-
 def extract_text(file_path: str) -> str:#Declares a function that receives a file path and returns its text content.Where: Used wherever uploaded or stored .txt or .pdf files need to be converted into text for chunking and embedding.Why: Normalizes both supported document formats into one plain-text string.
     """
     Simplified: extract text from PDF or TXT#Provides a docstring describing the function.Where: Attached to extract_text().Why: Documents the function’s purpose and intended behavior for developers and automated documentation tools.
     """
     ext = os.path.splitext(file_path)[1].lower()#Extracts the file extension and converts it to lowercase.Where: It is the first operation in extract_text().Why: Determines whether the file is supported and makes extension matching case-insensitive.
     text = ""#Initializes an empty string to hold extracted text.Where: Used by both the text-file and PDF branches below.Why: Gives the function a single output variable regardless of file type.
-
 
     if ext == ".txt":#Checks whether the file has a .txt extension.Where: Begins the plain-text file handling branch.Why: Routes .txt files through Python’s built-in text-reading logic.
         with open(file_path, "r", encoding="utf-8") as f:#Opens the file in read mode using UTF-8 encoding.Where: Inside the .txt branch.Why: UTF-8 safely reads standard Unicode text while the context manager ensures the file closes automatically.
@@ -22,8 +19,6 @@ def extract_text(file_path: str) -> str:#Declares a function that receives a fil
             text += page.extract_text() + "\n"#Extracts text from the current page and appends it to text, followed by a newline.Where: Repeated once for each PDF page.Why: Builds one continuous text string and separates page content with line breaks. Extracted text may be None depending on PDF content, which could require additional handling.
     else:#Handles every extension that is neither .txt nor .pdf.Where: Final branch of extract_text().Why: Prevents the program from silently processing unsupported documents.
         raise ValueError("Unsupported file type")#Raises a ValueError describing the unsupported extension.Where: The unsupported-file branch.Why: Gives the caller a clear error instead of returning an incorrectly empty or partial result.
-
-
     return text#Returns the complete extracted text.Where: End of extract_text().Why: Supplies plain text to the calling code for chunking and embedding.
 
 def chunk_text(text: str, chunk_size: int = 500) -> List[str]:#Declares a function that divides text into chunks of a maximum default size of 500 words.Where: Used after text extraction and before embedding API calls.Why: Large documents may exceed model input limits or may need to be processed in smaller sections.
@@ -37,7 +32,6 @@ def chunk_text(text: str, chunk_size: int = 500) -> List[str]:#Declares a functi
     return chunks#Returns all generated text chunks.Where: End of chunk_text().Why: Allows the caller to embed every section independently and store or search the results.
 
 def embed_text(text: str) -> List[float]:#Declares a function that converts text into a numeric embedding vector.Where: Called for an extracted document chunk or any text that needs semantic representation.Why: Embeddings enable vector storage and similarity-based retrieval.
-
     """
     Generate embeddings using OpenAI#Documents the purpose of embed_text().Where: Attached to the function.Why: Makes clear that this function is responsible for external embedding generation.
     """
