@@ -9,8 +9,7 @@ async def summarize_text_input(input: TextInput):#Defines an asynchronous endpoi
     try:#Begins an exception-handling block.Where: At the start of summarize_text_input.Why: Converts summarization failures into controlled API error responses instead of uncaught exceptions.
         summary = summarizer(input.text[:1024])[0]["summary_text"]#Calls summarizer with the first 1,024 characters of the input and extracts the first result’s summary_text.Where: Inside the text endpoint’s try block.Why: Produces a summary while limiting input length to reduce processing cost and respect model limits.
         return {"summary": summary}#Returns a JSON-compatible dictionary containing the generated summary.Where: After the summarization call.Why: Gives API callers a consistent successful response format.
-    except Exception:#Returns a JSON-compatible dictionary containing the generated summary.Where: After the summarization call.Why: Gives API callers a consistent successful response format.
-       
+    except Exception:#Returns a JSON-compatible dictionary containing the generated summary.Where: After the summarization call.Why: Gives API callers a consistent successful response format.       
         return {"error": "Summarization failed"}#Returns a dictionary describing the summarization failure.Where: Inside the exception handler.Why: Provides callers with an error message while FastAPI normally serializes the dictionary
     
 @app.post("/summarize")#Registers a POST endpoint at /summarize.Where: Before summarize_input.Why: Allows clients to summarize text or uploaded files through a single endpoint.
@@ -25,13 +24,9 @@ async def summarize_input(#Begins the asynchronous function that handles /summar
             import chardet# Locally imports the chardet encoding-detection library.Where: Inside the file-processing branch.Why: Detects the probable character encoding of uploaded text.
             encoding = chardet.detect(contents)['encoding']#Detects the uploaded content’s likely text encoding.Where: Immediately after importing chardet.Why: Helps prevent decoding errors and incorrect characters from binary or non-UTF-8 text files.
             text = contents.decode(encoding or "utf-8")#Decodes file bytes into a Python string using the detected encoding or UTF-8 fallback.Where: After encoding detection.Why: Converts uploaded file bytes into text accepted by the summarization pipeline.
-
         if not text:# Checks whether no text was supplied by either form data or file.Where: After file processing.Why: Prevents the endpoint from sending empty input to the summarization model.
             raise HTTPException(status_code=400, detail="No text or file provided for summarization.")#Raises a FastAPI HTTP 400 exception.Where: Inside the missing-input condition.Why: Clearly tells the client that no summarization input was provided.
-
         summary = summarizer(text[:1024])[0]["summary_text"]#Summarizes at most the first 1,024 characters of the resolved text.Where: After input validation.Why: Produces a summary while limiting model input size and processing cost.
-        return {"summary": summary}#Returns the generated summary in a dictionary.Where: After successful summarization.Why: Provides a consistent success response for text and file requests.
-    
-    except Exception:#Catches all unexpected errors raised by file decoding or summarization.Where: At the end of the /summarize function.Why: Prevents uncaught server exceptions and returns a structured API response.
-        
+        return {"summary": summary}#Returns the generated summary in a dictionary.Where: After successful summarization.Why: Provides a consistent success response for text and file requests.    
+    except Exception:#Catches all unexpected errors raised by file decoding or summarization.Where: At the end of the /summarize function.Why: Prevents uncaught server exceptions and returns a structured API response.        
         return JSONResponse(status_code=500, content={"error": "Summarization failed"})# Returns an HTTP 500 JSON response containing an error description.Where: Inside the /summarize exception handler.Why: Reports server-side summarization failures with an explicit status code.
