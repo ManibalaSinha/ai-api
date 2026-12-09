@@ -5,7 +5,7 @@
 #ML: Transformers, Torch
 #Testing and utilities: Pytest, Pydantic, Pillow, python-dotenv, Chardet, Hugging Face Hub
 #Request handling: python-multipart
-Where: in ai-api folder,Why: It enables a consistent, reproducible environment with command pip install -r requirements.txt.
+#Where: in ai-api folder,Why: It enables a consistent, reproducible environment with command pip install -r requirements.txt.
 fastapi
 uvicorn
 gunicorn
