@@ -10,8 +10,8 @@ async def summarize_text_input(input: TextInput):#Defines an asynchronous endpoi
         summary = summarizer(input.text[:1024])[0]["summary_text"]#Calls summarizer with the first 1,024 characters of the input and extracts the first result’s summary_text.Where: Inside the text endpoint’s try block.Why: Produces a summary while limiting input length to reduce processing cost and respect model limits.
         return {"summary": summary}#Returns a JSON-compatible dictionary containing the generated summary.Where: After the summarization call.Why: Gives API callers a consistent successful response format.
     except Exception:#Returns a JSON-compatible dictionary containing the generated summary.Where: After the summarization call.Why: Gives API callers a consistent successful response format.
-        logger.exception("Summarization failed")#Logs the message and full exception traceback.Where: Inside the except block, before the error response.Why: Lets you diagnose the failure in server logs without exposing technical details to the API caller.
-        return {"error": f"Summarization failed"}#Returns a dictionary describing the summarization failure.Where: Inside the exception handler.Why: Provides callers with an error message while FastAPI normally serializes the dictionary
+       
+        return {"error": "Summarization failed"}#Returns a dictionary describing the summarization failure.Where: Inside the exception handler.Why: Provides callers with an error message while FastAPI normally serializes the dictionary
     
 @app.post("/summarize")#Registers a POST endpoint at /summarize.Where: Before summarize_input.Why: Allows clients to summarize text or uploaded files through a single endpoint.
 async def summarize_input(#Begins the asynchronous function that handles /summarize.Where: Below the /summarize route decorator.Why: Supports file and form processing in a non-blocking function.
@@ -33,5 +33,5 @@ async def summarize_input(#Begins the asynchronous function that handles /summar
         return {"summary": summary}#Returns the generated summary in a dictionary.Where: After successful summarization.Why: Provides a consistent success response for text and file requests.
     
     except Exception:#Catches all unexpected errors raised by file decoding or summarization.Where: At the end of the /summarize function.Why: Prevents uncaught server exceptions and returns a structured API response.
-        logger.exception("Summarization failed")#Logs the message and full exception traceback.Where: Inside the except block, before the error response.Why: Lets you diagnose the failure in server logs without exposing technical details to the API caller.
-        return JSONResponse(status_code=500, content={"error": f"Summarization failed"})# Returns an HTTP 500 JSON response containing an error description.Where: Inside the /summarize exception handler.Why: Reports server-side summarization failures with an explicit status code.
+        
+        return JSONResponse(status_code=500, content={"error": "Summarization failed"})# Returns an HTTP 500 JSON response containing an error description.Where: Inside the /summarize exception handler.Why: Reports server-side summarization failures with an explicit status code.
