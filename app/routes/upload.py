@@ -3,7 +3,6 @@ from fastapi import APIRouter, UploadFile, File#Imports the FastAPI components u
 from app.services import embeddings, vector_store#Imports the embeddings and vector-store service modules.Where: Used by the upload endpoint.Why: These modules contain the functions needed to extract text, split it into chunks, and store those chunks.
 import os#Imports the operating system module.Where: Used to work with file paths and directories.Why: os allows the application to create a folder and build safe file paths.
 router = APIRouter()#Creates a FastAPI route group.Where: Registers endpoints for the upload feature.Why: Keeps the upload routes separate and allows them to be included in the main application.
-
 UPLOAD_FOLDER = "uploaded_docs"#Defines the folder name used to store uploaded documents. Where: At module level in app/routes/upload.py. Why: It provides one shared location for saved upload files.
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)#Creates the upload folder if it does not exist. Where: Runs when app/routes/upload.py is loaded. Why: It ensures uploaded files have a valid destination directory.
 @router.post("/")#Declares an HTTP POST endpoint at /upload.Where: Runs on requests that send a file to the upload URL.Why: File uploads are typically handled through POST requests.
@@ -14,11 +13,8 @@ async def upload_document(file: UploadFile = File(...)):#Defines an asynchronous
         f.write(await file.read())#Reads the uploaded file and writes its bytes to disk. Where: Inside the open-file block. Why: It saves the uploaded document for later text extraction.
     # Extract text (simplified for now)
     text = embeddings.extract_text(file_path)#Extracts text from the saved document. Where: Inside upload_document, after saving the file. Why: It converts the uploaded document into text that can be processed.
-
     # Chunk and embed
     chunks = embeddings.chunk_text(text)#Splits the extracted text into smaller chunks. Where: Inside upload_document, after text extraction. Why: Chunking makes the document easier to embed and retrieve.
     ids = vector_store.add_chunks(chunks)#Adds the text chunks to the vector store.Where: Calls the vector-store service.Why: Storing embeddings or chunk data allows the application to retrieve relevant document content later.
 
-    return {"filename": file.filename, "chunks_added": len(chunks), "vector_ids": ids}#Returns a JSON response containing the filename and upload status.
-#Where: Sent to the client after the file is saved successfully.
-#Why: Confirms that the upload completed.
+    return {"filename": file.filename, "chunks_added": len(chunks), "vector_ids": ids}#Returns a JSON response containing the filename and upload status.#Where: Sent to the client after the file is saved successfully.#Why: Confirms that the upload completed.
