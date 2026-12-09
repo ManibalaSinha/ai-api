@@ -1,6 +1,6 @@
 #FastAPI application entry point. It initializes the API, configures CORS for local frontend applications, registers route modules, and provides a root health-check endpoint.
 from fastapi import FastAPI#Imports FastAPI, the main framework class.Where: Used to create the application object on the next line.Why: Provides the API framework, routing, middleware support, and HTTP handling.
-from fastapi.middleware.cors import CORSMiddleware#Imports FastAPI’s CORS middleware.Where: Used when calling app.add_middleware().Why: Controls whether browsers allow frontend applications to make requests from different origins.
+from fastapi.middleware.cors import CORSMiddleware#Imports FastAPI’s CORS middleware.Where:In main.py editor, below fastapi import.Why: Controls whether browsers allow frontend applications to make requests from different origins.
 from app.routes import upload, search#Imports the upload and search route modules.Where: Used to register routers with app.include_router().Why: Exposes the upload and search endpoint implementations through the main application.
 app = FastAPI(title="AI Document Search (RAG)")#Creates the FastAPI application instance and sets its displayed title.Where: All middleware, routes, and configuration attach to this object.Why: This is the central application object used to run and document the API.
 # Allow CORS for frontend
