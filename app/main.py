@@ -2,10 +2,7 @@
 from fastapi import FastAPI#Imports FastAPI, the main framework class.Where: Used to create the application object on the next line.Why: Provides the API framework, routing, middleware support, and HTTP handling.
 from fastapi.middleware.cors import CORSMiddleware#Imports FastAPI’s CORS middleware.Where: Used when calling app.add_middleware().Why: Controls whether browsers allow frontend applications to make requests from different origins.
 from app.routes import upload, search#Imports the upload and search route modules.Where: Used to register routers with app.include_router().Why: Exposes the upload and search endpoint implementations through the main application.
-
-
 app = FastAPI(title="AI Document Search (RAG)")#Creates the FastAPI application instance and sets its displayed title.Where: All middleware, routes, and configuration attach to this object.Why: This is the central application object used to run and document the API.
-
 # Allow CORS for frontend
 origins = ["http://localhost:3000", "http://localhost:5173"]#Defines two allowed frontend origins.Where: Passed to allow_origins in CORSMiddleware.Why: Allows React development servers running on ports 3000 and 5173 to call this backend.
 app.add_middleware(#Adds middleware to the FastAPI application.Where: On the application object before route registration.Why: Applies request processing rules to every incoming API request.
@@ -14,7 +11,6 @@ app.add_middleware(#Adds middleware to the FastAPI application.Where: On the app
     allow_methods=["*"],#Allows all HTTP methods, such as GET, POST, PUT, and DELETE.Where: The CORS middleware configuration.Why: Lets frontend applications use the API’s complete set of methods.
     allow_headers=["*"]#Allows all request headers.Where: The CORS middleware configuration.Why: Permits clients to send headers such as Content-Type and Authorization.
 )
-
 # Include routes
 app.include_router(upload.router, prefix="/upload", tags=["Upload"])#Registers all routes from upload.router.Where: The /upload path prefix in the FastAPI application.Why: Requests such as /upload/... are routed to upload endpoint implementations; the Upload tag organizes them in API documentation.
 app.include_router(search.router, prefix="/search", tags=["Search"])#Registers all routes from search.router.Where: The /search path prefix.Why: Requests such as /search/... are handled by the search endpoint code and grouped under Search in API documentation.
