@@ -1,6 +1,6 @@
 #defines the request and response data shapes for API operations using Pydantic. It validates incoming query data and standardizes outgoing query results.
-from pydantic import BaseModel#Imports Pydantic's BaseModel class.Where:in 1st line. Uses Pydantic, a data-validation library for Python.Why: BaseModel provides validation, serialization, and parsing for API request and response classes.
-from typing import Optional#Imports the Optional type.Where: after importing Basemodel. Uses Python's standard typing module.Why: Allows fields to accept either a specified type or None.
+from pydantic import BaseModel#Imports Pydantic's BaseModel class.Where:on 1st line of schemas file. Uses Pydantic, a data-validation library for Python.Why: BaseModel provides validation, serialization, and parsing for API request and response classes.
+from typing import Optional#Imports the Optional type.Where: after importing Basemodel on 2nd line. Uses Python's standard typing module.Why: Allows fields to accept either a specified type or None.
 
 class QueryRequest(BaseModel):#Defines the QueryRequest Pydantic model.Where:after import module. Used for validating request data sent to an API endpoint.Why: Provides a consistent structure for query requests and lets Pydantic reject invalid input.
     query: str#Declares a required query field of type str.Where:in class QueryRequest. Stored as part of the incoming QueryRequest payload.Why: The API needs the user's text query to generate an answer.
