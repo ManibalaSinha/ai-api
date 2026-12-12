@@ -1,31 +1,37 @@
-import asyncio,os, io, httpx, sys, torch, traceback, threading
-import chardet, uvicorn
-from PIL import Image
-from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, Header, HTTPException, File, UploadFile, Security
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, HTMLResponse
-from fastapi.security import APIKeyHeader
-from huggingface_hub import login
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, pipeline
-from transformers import BlipProcessor, BlipForConditionalGeneration
-from models.caption import generate_caption  # This must be defined in caption.py
-from models.caption import get_image_captioning_model
-from pydantic import BaseModel
+#FastAPI application’s entry point. It configures the app, loads settings and machine-learning models, and defines endpoints for text summarization, image captioning, health checks, and startup tasks.
+
+import asyncio,os, io, httpx, threading#
+import chardet, uvicorn#to detect uploaded text-file encoding and `uvicorn` to run the web server.
+
+from PIL import Image# for opening and converting uploaded images.
+
+from dotenv import load_dotenv#to load settings from a `.env` file.
+
+from fastapi import FastAPI, Depends, HTTPException, File, UploadFile, Security#
+from fastapi.middleware.cors import CORSMiddleware#which controls browser requests from other origins.
+
+from fastapi.responses import HTMLResponse#used for the root page.
+from fastapi.security import APIKeyHeader#
+from huggingface_hub import login#
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, pipeline#
+from transformers import BlipProcessor, BlipForConditionalGeneration#
+from models.caption import generate_caption # # This must be defined in caption.py
+from models.caption import get_image_captioning_model#
+from pydantic import BaseModel#
 
 app = FastAPI() # Create FastAPI
-class TextInput(BaseModel):
-    text: str
+class TextInput(BaseModel):#
+    text: str#
 
 #  Load environment variables
-load_dotenv()
-API_KEY = os.getenv("API_KEY")
-ENABLE_IMAGE_CAPTIONING = os.getenv("ENABLE_IMAGE_CAPTIONING", "false").lower() == "true"
+load_dotenv()#
+API_KEY = os.getenv("API_KEY")#
+ENABLE_IMAGE_CAPTIONING = os.getenv("ENABLE_IMAGE_CAPTIONING", "false").lower() == "true"#
 
-__huggingface__ = app
-summarizer = pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")
-processor = None
-model = None
+__huggingface__ = app#
+summarizer = pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")#
+processor = None#
+model = None#
 
 def load_captioning_model():
     global processor, model
