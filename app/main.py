@@ -7,7 +7,7 @@ app = FastAPI(title="AI Document Search (RAG)")#Creates the FastAPI application 
 origins = ["http://localhost:3000", "http://localhost:5173"]#Defines two allowed frontend origins.Where:In main.py editor, below FASAPI initilization.Passed to allow_origins in CORSMiddleware.Why: Allows React development servers running on ports 3000 and 5173 to call this backend.
 app.add_middleware(#Adds middleware to the FastAPI application.Where: On the application object before route registration.Why: Applies request processing rules to every incoming API request.
     CORSMiddleware,#Specifies that browser CORS behavior will be handled by CORSMiddleware.Where:in The first argument to app.add_middleware().Why: Prevents browser cross-origin request restrictions for approved frontend URLs.
-    allow_origins=origins,Supplies the approved origin URLs.Where:in The CORSMiddleware configuration.Why: Restricts browser access to known local frontend applications rather than every website.
+    allow_origins=origins,#Supplies the approved origin URLs.Where:in The CORSMiddleware configuration.Why: Restricts browser access to known local frontend applications rather than every website.
     allow_methods=["*"],#Allows all HTTP methods, such as GET, POST, PUT, and DELETE.Where:in The CORS middleware configuration.Why: Lets frontend applications use the API’s complete set of methods.
     allow_headers=["*"]#Allows all request headers.Where:in The CORS middleware configuration.Why: Permits clients to send headers such as Content-Type and Authorization.
 )
