@@ -1,6 +1,6 @@
 #Centralized configuration for creating the LangChain/OpenAI language model and embeddings used throughout the application.
 
-from langchain_openai import# OpenAIEmbeddings, ChatOpenAI#
+from langchain_openai import OpenAIEmbeddings, ChatOpenAI#
 import os#
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")#
