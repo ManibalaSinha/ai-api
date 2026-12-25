@@ -28,8 +28,8 @@ def test_search_returns_answer_and_sources(monkeypatch):#Defines the search endp
 def test_query_length_is_bounded():#Defines the query-length validation test. | `tests/test_api.py` | Checks that excessively long queries are rejected.
     response = client.post("/ask", json={"query": "q" * 1001})#Sends an `/ask` query containing 1,001 characters. | `/ask` endpoint | Tests the upper query-length constraint.
     assert response.status_code == 422#Asserts FastAPI validation failed. | HTTP response | `422` means the request payload did not satisfy validation.
-    response = client.get("/search/", params={"query": "q" * 1001})
-    assert response.status_code == 422
+    response = client.get("/search/", params={"query": "q" * 1001})#Sends an overlong query to `/search/`. | `/search/` endpoint | Tests the search route’s query-length validation.
+    assert response.status_code == 422#| Asserts `/search/` rejects the query. | HTTP response | Prevents oversized search input.
 
 
 def test_upload_indexes_extracted_chunks(monkeypatch):
