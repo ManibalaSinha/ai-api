@@ -15,7 +15,7 @@ A FastAPI service that indexes text and PDF documents, retrieves relevant passag
 Python 3.10 or later is recommended.
 
 ```sh
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-rag.txt
 export OPENAI_API_KEY="your-openai-api-key"
