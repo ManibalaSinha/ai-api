@@ -36,24 +36,25 @@ def test_empty_retrieval_skips_llm():#Defines the empty-retrieval test. | `tests
     ):
         assert rag_service.query_documents("unknown") == ("I don't know.", [])#Queries the service and asserts the fallback response. | This test | Verifies it returns a safe answer and no sources when retrieval is empty.
 
-    get_llm.assert_not_called()
+    get_llm.assert_not_called()#Asserts `get_llm` was never invoked. | Mock `get_llm` call | Prevents expensive, unnecessary model initialization.
 
 
-def test_add_chunks_persists_source_metadata():
-    store = Mock()
-    store.add_texts.return_value = ["chunk-id"]
-    with patch.object(vector_store, "_get_vectorstore", return_value=store):
-        ids = vector_store.add_chunks(["useful text"], source="guide.txt")
+def test_add_chunks_persists_source_metadata():#Defines the source-metadata persistence test. | `tests/test_rag.py` | Verifies indexed chunks retain their provenance.
+    store = Mock()#Creates a mock vector-store object. | Inside the fourth test | Avoids real indexing operations.
+    store.add_texts.return_value = ["chunk-id"]#Configures the mock to return a stored chunk ID. | `store.add_texts()` | Provides a deterministic result for the test.
+    with patch.object(vector_store, "_get_vectorstore", return_value=store):#Replaces `_get_vectorstore` with a function returning `store`. | `vector_store._get_vectorstore` | Keeps chunk insertion in memory.
+        ids = vector_store.add_chunks(["useful text"], source="guide.txt")#Adds one chunk with a source filename. | vector_store.add_chunks()` | Exercises chunk creation and metadata attachment
 
-    assert ids == ["chunk-id"]
-    store.add_texts.assert_called_once()
-    args, kwargs = store.add_texts.call_args
-    assert args[0] == ["useful text"]
-    assert kwargs["metadatas"] == [{"source": "guide.txt"}]
+    assert ids == ["chunk-id"]#Asserts the function returns the vector store’s chunk IDs. | This test | Confirms IDs are propagated rather than discarded.
+    store.add_texts.assert_called_once()#Asserts text insertion happened exactly once. | Mock `store.add_texts` | Prevents missing, duplicated, or repeated indexing.
+    args, kwargs = store.add_texts.call_args#
+Retrieves positional and keyword arguments from the mock call. | Mock call metadata | Allows detailed verification of the data passed to the store.
+    assert args[0] == ["useful text"]#Asserts the first positional argument contains the chunk text. | `args[0]` | Confirms the original text is indexed unchanged.
+    assert kwargs["metadatas"] == [{"source": "guide.txt"}]#Asserts the source filename is stored as metadata. | `kwargs["metadatas"]` | Preserves information about which file supplied the chunk.
 
 
-def test_empty_chunks_do_not_create_vector_store():
-    with patch.object(vector_store, "_get_vectorstore") as get_vectorstore:
-        assert vector_store.add_chunks(["", "  "]) == []
+def test_empty_chunks_do_not_create_vector_store():#Defines the empty-chunk test. | `tests/test_rag.py` | Verifies blank inputs fail safely without allocating a vector store.
+    with patch.object(vector_store, "_get_vectorstore") as get_vectorstore:#Replaces `_get_vectorstore` with a mock and captures it. | `vector_store._get_vectorstore` | Tests whether the store is created unnecessarily.
+        assert vector_store.add_chunks(["", "  "]) == []#Adds empty and whitespace-only chunks and asserts an empty result. | `vector_store.add_chunks()` | Confirms blank content is filtered before indexing.
 
-    get_vectorstore.assert_not_called()
+    get_vectorstore.assert_not_called()#Asserts `_get_vectorstore` was never invoked. | Mock `get_vectorstore` call | Confirms blank input returns early without creating a database.
