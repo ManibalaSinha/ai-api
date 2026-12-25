@@ -1,5 +1,4 @@
-#In the VS Code editor, inside requirements.txt file, I'm pasting the python dependencies
-#lists the Python dependencies for the ManibalaSinha/ai-api project.What: It declares packages to install, including:
+#In the VS Code editor, inside requirements.txt file, I'm pasting the python dependencies.What: It declares packages to install, including:
 #API framework: FastAPI, Uvicorn, Gunicorn
 #AI/LLM: OpenAI SDK, LangChain, LangSmith
 #Data and embeddings: ChromaDB, Tiktoken
@@ -14,6 +13,7 @@ python-multipart
 pydantic
 openai
 langchain
+langchain-chroma
 langchain-openai
 chromadb
 tiktoken
@@ -22,6 +22,7 @@ pytest
 transformers
 torch
 Pillow
+PyPDF2
 python-dotenv
 chardet
 huggingface_hub

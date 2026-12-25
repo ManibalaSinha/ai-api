@@ -5,7 +5,7 @@ from app.services import rag#Imports the application’s RAG service module.Wher
 router = APIRouter()#Creates a router instance.Where:on 3rd line of search file. Registers the application’s routes in this module.Why: Allows endpoints to be included centrally in the main FastAPI application.
 
 @router.get("/")#Declares a FastAPI GET endpoint at /.Where:on 4th line of search file. Serves the router’s root path.Why: Defines the HTTP method and URL used to submit a search request.
-def search(query: str = Query(..., min_length=1)):#Defines the search handler and requires a string query parameter with at least one character.Where:on 5th line of search file. Executes when a client calls this route.Why: Ensures the RAG pipeline receives a valid, non-empty search phrase.
+def search(query: str = Query(..., min_length=1, max_length=1000)):#Defines the search handler and requires a bounded non-empty string.Where:on 5th line of search file.Why: Limits unbounded embedding and prompt input.
 
 
     """

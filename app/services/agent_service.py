@@ -2,7 +2,7 @@ from app.services.llm_service import call_llm
 from langchain.tools import Tool
 from langchain.agents import initialize_agent, AgentType
 from langsmith import traceable
-from app.utils.config import llm
+from app.utils.config import get_llm
 from app.services.rag_service import rag_pipeline
 
 # Define tools
@@ -17,7 +17,7 @@ tools = [
 # Initialize agent
 agent_executor = initialize_agent(
     tools,
-    llm,
+    get_llm(),
     agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
     verbose=True
 )

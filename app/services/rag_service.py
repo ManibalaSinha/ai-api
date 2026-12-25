@@ -1,52 +1,27 @@
-from langchain.vectorstores import Chroma
-from langchain.text_splitter import CharacterTextSplitter
-from langchain.docstore.document import Document
+import tiktoken
 from langsmith import traceable
-from app.utils.config import embeddings, llm
 
-# Sample documents (replace later with DB/files)
-raw_docs = [
-    "Python is a programming language",
-    "FastAPI is used for building APIs",
-    "RAG means Retrieval Augmented Generation"
-]
+from app.services import vector_store
+from app.utils.config import get_llm
 
-# Convert to Documents
-documents = [Document(page_content=doc) for doc in raw_docs]
+MAX_CONTEXT_TOKENS = 1200
+TOP_K = 3
+TOKEN_ENCODING = tiktoken.encoding_for_model("gpt-4o-mini")
 
-# Split docs
-text_splitter = CharacterTextSplitter(chunk_size=100, chunk_overlap=10)
-docs = text_splitter.split_documents(documents)
 
-# Vector DB
-vectorstore = Chroma.from_documents(docs, embeddings)
+def _build_context(retrieved_docs, max_tokens=MAX_CONTEXT_TOKENS):
+    context = "\n".join(doc.page_content for doc in retrieved_docs)
+    return TOKEN_ENCODING.decode(TOKEN_ENCODING.encode(context)[:max_tokens])
+
 
 @traceable(name="RAG Pipeline", metadata={"type": "retrieval"})
-def rag_pipeline(query: str):
-    retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+def query_documents(query: str) -> tuple[str, list[str]]:
+    retrieved_docs = vector_store.search_vector(query, top_k=TOP_K)
+    context = _build_context(retrieved_docs)
+    if not context:
+        return "I don't know.", []
 
-    retrieved_docs = retriever.get_relevant_documents(query)
-    context = "\n".join([doc.page_content for doc in retrieved_docs])
-
-    prompt = f"""
-    Use ONLY this context to answer:
-    {context}
-
-    Question: {query}
-    """
-
-    response = llm.invoke(prompt)
-    return response.content
-
-def retrieve_docs(query: str):
-    return [doc for doc in documents if query.lower() in doc.lower()]
-prompt = f"""
-You are a strict AI assistant.
-
-Rules:
-- Answer ONLY from context
-- If not found → say "I don't know"
-- Be concise
+    prompt = f"""Answer only from the context. If it does not contain the answer, say "I don't know."
 
 Context:
 {context}
@@ -54,3 +29,9 @@ Context:
 Question:
 {query}
 """
+    response = get_llm().invoke(prompt)
+    return response.content, [context]
+
+
+def rag_pipeline(query: str) -> str:
+    return query_documents(query)[0]

@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+gunicorn
+python-multipart
+pydantic
+openai
+langchain
+langchain-chroma
+langchain-openai
+chromadb
+tiktoken
+langsmith
+PyPDF2
+pytest
+httpx
