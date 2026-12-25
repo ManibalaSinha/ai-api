@@ -1,114 +1,95 @@
-#  AI API – Scalable LLM Backend with RAG & Agent Orchestration
+# AI Document Search API
 
-## Overview
+A FastAPI service that indexes text and PDF documents, retrieves relevant passages from a persistent Chroma vector store, and answers questions using OpenAI models.
 
-Built a **production-grade AI backend** that enables intelligent query answering using **RAG (Retrieval-Augmented Generation)** and **agent-based decision systems**.
+## Features
 
-Designed to simulate a **real-world enterprise AI service** for knowledge retrieval, tool usage, and LLM observability.
+- Upload `.txt` and `.pdf` documents (up to 10 MB per file)
+- Split extracted text into chunks and store their embeddings in Chroma
+- Search indexed documents or ask questions grounded in retrieved context
+- Keep the Chroma database on disk between restarts
+- Expose interactive API documentation through FastAPI
+
+## Quick start
+
+Python 3.10 or later is recommended.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-rag.txt
+export OPENAI_API_KEY="your-openai-api-key"
+uvicorn app.main:app --host 0.0.0.0 --port 7860
+```
+
+Open [http://localhost:7860/docs](http://localhost:7860/docs) for the interactive API documentation. The root endpoint, `/`, returns a simple service status response.
 
  Frontend: [https://ai-by0z7njes-manibala-sinhas-projects-273c5a77.vercel.app/](https://ai-by0z7njes-manibala-sinhas-projects-273c5a77.vercel.app/)
  Backend API: [https://ai-api-6.onrender.com/](https://ai-api-6.onrender.com/)
+## API
 
----
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/upload/` | Upload and index a `.txt` or `.pdf` file as multipart form data with a `file` field |
+| `GET` | `/search/?query=...` | Search indexed documents and return an answer with retrieved context |
+| `POST` | `/ask` | Ask a question using a JSON body such as `{"query":"What does the document say?"}` |
 
-##  Key Impact
+Queries must contain 1-1,000 characters. Uploads larger than 10 MB are rejected. The RAG flow retrieves up to three chunks and limits the context sent to the language model to 1,200 tokens. If no context is retrieved, the answer is `"I don't know."`
 
-* Reduced hallucinated responses using RAG-based context injection
-* Achieved **sub-second response latency for cached queries
-* Designed modular services enabling **independent scaling of RAG, agent, and LLM layers**
-* Implemented full tracing using LangSmith for **debugging and performance monitoring**
+Example:
 
----
+```sh
+curl -X POST http://localhost:7860/upload/ \
+  -F "file=@guide.pdf"
 
-##  Core Features
+curl -X POST http://localhost:7860/ask \
+  -H "Content-Type: application/json" \
+  -d '{"query":"Summarize the key points in the guide."}'
 
-* FastAPI backend with clean service-layer architecture
-* RAG pipeline using vector embeddings (Chroma)
-* Intelligent agent routing:
-
-  * RAG retrieval
-  * Direct LLM response
-  * Tool/API invocation
-* Function calling support for dynamic workflows
-* Structured logging (latency, token usage, responses)
-* Observability with LangSmith (end-to-end trace visibility)
-* Unit-tested APIs using Pytest
-
----
-
-##  System Design
-
-```
-Client Request
-   ↓
-FastAPI (/ask)
-   ↓
-Agent Decision Layer
-   ↓
- ┌───────────────┬───────────────┐
- ↓               ↓               ↓
-RAG Pipeline   Direct LLM     External Tools
- ↓
-Vector DB (Chroma)
- ↓
-Context Injection
- ↓
-LLM Response
- ↓
-Tracing + Logging
- ↓
-API Response
+curl --get http://localhost:7860/search/ \
+  --data-urlencode "query=What are the key points?"
 ```
 
----
+## Configuration and storage
 
-##  Tech Stack
+| Variable | Required | Description |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | Yes | Used for embeddings and answer generation |
+| `CHROMA_DB_PATH` | No | Chroma persistence directory; defaults to `app/data/chroma_db` |
+| `LANGCHAIN_TRACING_V2` | No | Enables LangSmith tracing when configured |
+| `LANGCHAIN_API_KEY` | No | LangSmith API key for tracing |
+| `LANGCHAIN_PROJECT` | No | LangSmith project name; defaults to `default` |
 
-* **Backend:** FastAPI (Python)
-* **LLM Orchestration:** LangChain
-* **Model Provider:** OpenAI
-* **Vector Database:** Chroma
-* **Observability:** LangSmith
-* **Testing:** Pytest
+For deployments with ephemeral filesystems, mount persistent storage and set `CHROMA_DB_PATH` to its location, or indexed documents will not survive instance replacement.
 
----
+## Run with Docker
 
-##  Engineering Highlights
+```sh
+docker build -t ai-api-rag .
+docker run --rm -p 7860:7860 \
+  -e OPENAI_API_KEY \
+  -v "$PWD/app/data/chroma_db:/app/app/data/chroma_db" \
+  ai-api-rag
+```
 
-* Designed **agent-based routing logic** to dynamically select optimal execution path
-* Built **retrieval pipeline** with chunking + embedding + top-K similarity search
-* Applied **prompt constraints** to reduce hallucination and enforce structure
-* Implemented **centralized logging + tracing** for debugging LLM workflows
-* Structured backend into modular services for maintainability and scalability
+## Tests and benchmark
 
----
+Run the test suite:
 
-##  Future Improvements
+```sh
+python -m pytest -q
+```
 
-* Redis caching for frequent queries
-* Streaming responses (token-level)
-* Pinecone / scalable vector DB integration
-* Authentication & rate limiting
-* Multi-agent workflows
+The live benchmark sends real embedding and chat requests, may incur provider usage, and leaves its sample documents in the configured collection:
 
----
+```sh
+python scripts/benchmark_rag.py --base-url http://127.0.0.1:7860 --runs 3
+```
 
-##  Author
+## Project layout
 
-**Manibala Sinha**
-Senior Backend Engineer | Python | FastAPI | AI Systems
-
-FrontEnd: https://ai-by0z7njes-manibala-sinhas-projects-273c5a77.vercel.app/ Backend: https://ai-api-6.onrender.com/
----
-
-##  Key Features
-
-*  FastAPI-based scalable backend
-*  RAG pipeline using vector database (Chroma)
-*  LangChain-powered agent orchestration
-*  Function/tool calling support
-*  Prompt engineering with hallucination control
-*  Observability & tracing via LangSmith
-*  Structured logging (latency, responses)
-*  Modular and production-ready architecture
-*  Unit testing support
+- `app/main.py` — FastAPI application and route registration
+- `app/routes/` — upload, search, and ask endpoints
+- `app/services/` — text extraction, embeddings, vector storage, and RAG pipeline
+- `app/data/chroma_db/` — default persistent Chroma database directory
+- `tests/` — API, RAG, and vector-store tests
