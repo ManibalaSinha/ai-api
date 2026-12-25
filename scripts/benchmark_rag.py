@@ -1,31 +1,30 @@
-import argparse
-import json
-import math
-import statistics
-import time
-import uuid
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
-
-import tiktoken
-
-ENCODING = tiktoken.encoding_for_model("gpt-4o-mini")
-CORPUS = [
+#for a running RAG API. It:- Uploads three known documents.- Warms the server and vector store.- Sends several search queries.- Measures latency, returned context size, and expected-term hit rate.- Prints a JSON benchmark report
+import argparse#Imports command-line argument support. | Standard library | Reads `--base-url` and `--runs`.
+import json#Imports JSON utilities. | Standard library | Parses HTTP responses and formats final results.
+import math#Imports mathematical functions. | Standard library | Calculates percentile indexes.
+import statistics#Imports statistical functions. | Standard library | Calculates median and average values.
+import time#Imports time utilities. | Standard library | Measures HTTP request latency.
+import uuid#Imports UUID generation. | Standard library | Creates a unique multipart upload boundary.
+from urllib.error import HTTPError, URLError#Imports HTTP/network error types. | Standard library | Converts request failures into benchmark errors.
+from urllib.parse import urlencode#Imports query-string encoding. | Standard library | Safely escapes search terms in URLs.
+from urllib.request import Request, urlopen#Imports HTTP request primitives. | Standard library | Sends GET and POST requests without external libraries.
+import tiktoken#Imports tokenization support. | Python package | Measures source-text size in model tokens.
+ENCODING = tiktoken.encoding_for_model("gpt-4o-mini")#Loads the GPT-4o Mini tokenizer. | Module level | Counts context tokens consistently with the RAG model.
+CORPUS = [#Starts the benchmark document list. | Module level | Defines documents to upload before benchmarking.
     (
         "Python is a high-level programming language used for automation, "
-        "data analysis, and application development."
+        "data analysis, and application development."#Creates the complete Python document. | `CORPUS[0]` | Adds a known Python document for retrieval testing.
     ),
     (
         "FastAPI is a Python web framework for building HTTP APIs with "
-        "request validation and asynchronous endpoint support."
+        "request validation and asynchronous endpoint support."#Creates the complete FastAPI document. | `CORPUS[1]` | Adds a known framework document.
     ),
     (
         "Retrieval-augmented generation (RAG) retrieves relevant document "
-        "chunks and provides them as context to a language model."
+        "chunks and provides them as context to a language model."#Creates the complete RAG document. | `CORPUS[2]` | Adds a known RAG document.
     ),
 ]
-WORKLOADS = [
+WORKLOADS = [#Starts benchmark query definitions. | Module level | Defines each query and expected source term
     ("language", "What is Python used for?", "Python"),
     ("framework", "Which framework builds Python HTTP APIs?", "FastAPI"),
     ("rag", "How does retrieval-augmented generation ground answers?", "RAG"),
