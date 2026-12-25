@@ -1,7 +1,8 @@
-from app.services import vector_store
+#verifies persistent Chroma vector storage using a small deterministic embedding implementation instead of an external or neural embedding model.
+from app.services import vector_store#Imports the vector-store module under test. | `app/services/vector_store.py` | Gives the test access to chunk insertion, retrieval, and Chroma setup.
 
 
-class KeywordEmbeddings:
+class KeywordEmbeddings:#
     def embed_documents(self, texts):
         return [self.embed_query(text) for text in texts]
 
