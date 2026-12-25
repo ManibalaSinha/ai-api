@@ -76,28 +76,26 @@ def main():#Defines the benchmark entry function. | Module level | Coordinates a
             latencies = []#| Creates a latency list. | Current workload | Collects one latency per repetition.
             context_tokens = []#Creates a context-token list. | Current workload | Collects source-text token counts.
             hits = 0#Initializes the expected-term hit counter. | Current workload | Tracks whether retrieval returned the expected term.
-            for _ in range(args.runs):#
-                started = time.perf_counter()
-                response = request_json(
-                    f"{base_url}/search/?{urlencode({'query': query})}"
+            for _ in range(args.runs):#Repeats the workload. | Current workload | Produces statistical measurements across runs.
+                started = time.perf_counter()#Records a high-resolution start time. | Timing measurement | Measures elapsed request time with minimal clock overhead.
+                response = request_json(#Performs a measured search request. | `/search/` | Sends the benchmark question to the running API.
+                    f"{base_url}/search/?{urlencode({'query': query})}"#Builds the measured search URL. | `/search/` | Sends the encoded question with a trailing slash.
                 )
-                latencies.append((time.perf_counter() - started) * 1000)
-                sources = response.get("sources") or []
-                source_text = "\n".join(sources)
-                context_tokens.append(len(ENCODING.encode(source_text)))
-                hits += expected_term.lower() in source_text.lower()
+                latencies.append((time.perf_counter() - started) * 1000)#Records elapsed milliseconds. | `latencies` | Measures and stores end-to-end search latency.
+                sources = response.get("sources") or []#Reads sources, defaulting to an empty list. | API response | Handles missing or empty source data safely.
+                source_text = "\n".join(sources)#Joins all source strings. | `source_text` | Creates one continuous string for token and term checks.
+                context_tokens.append(len(ENCODING.encode(source_text)))#Counts and stores source tokens. | `context_tokens` | Measures returned context size.
+                hits += expected_term.lower() in source_text.lower()#Adds `1` for a hit or `0` for a miss. | `hits` | Performs a case-insensitive expected-term check.
 
-            results[name] = {
-                "latency_ms_p50": round(statistics.median(latencies), 2),
-                "latency_ms_p95": round(percentile(latencies, 0.95), 2),
-                "context_tokens_avg": round(statistics.mean(context_tokens), 1),
-                "expected_term_hit_rate": round(hits / args.runs, 3),
+            results[name] = {#Starts metrics for this workload. | `results` | Stores benchmark output using the workload name as the key.
+                "latency_ms_p50": round(statistics.median(latencies), 2),#Calculates median latency. | Metrics dictionary | Reports p50 in milliseconds, rounded to two decimals.
+                "latency_ms_p95": round(percentile(latencies, 0.95), 2),#Calculates the 95th percentile latency. | Metrics dictionary | Shows the slower-tail latency behavior.
+                "context_tokens_avg": round(statistics.mean(context_tokens), 1),#Calculates average context size. | Metrics dictionary | Reports average source tokens, rounded to one decimal.
+                "expected_term_hit_rate": round(hits / args.runs, 3),#Calculates retrieval hit proportion. | Metrics dictionary | Reports hits divided by runs, rounded to three decimals.
             }
-    except (HTTPError, URLError) as error:
-        raise SystemExit(f"Benchmark request failed: {error}") from error
+    except (HTTPError, URLError) as error:#Catches API and network failures. | `main` | Produces a concise benchmark failure instead of a traceback.
+        raise SystemExit(f"Benchmark request failed: {error}") from error# Exits with a readable error and original exception. | `main` | Stops the benchmark and preserves error context.
+    print(json.dumps({"runs_per_workload": args.runs, "workloads": results}, indent=2))#Prints the JSON report. | Standard output | Includes run count and all workload metrics, formatted for readability.
 
-    print(json.dumps({"runs_per_workload": args.runs, "workloads": results}, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__":#Checks whether the file is executed directly. | Module entry guard | Prevents `main()` from running when imported as a module.
+    main()#Starts the benchmark. | Script entry point | Executes the complete benchmark workflow.
