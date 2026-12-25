@@ -32,7 +32,7 @@ def test_query_length_is_bounded():#Defines the query-length validation test. | 
     assert response.status_code == 422#| Asserts `/search/` rejects the query. | HTTP response | Prevents oversized search input.
 
 
-def test_upload_indexes_extracted_chunks(monkeypatch):
+def test_upload_indexes_extracted_chunks(monkeypatch):#Defines the successful upload test. | `tests/test_api.py` | Checks extraction, chunking, indexing, and response metadata
     monkeypatch.setattr("app.routes.upload.embeddings.extract_text", lambda path: "document text")
     monkeypatch.setattr("app.routes.upload.embeddings.chunk_text", lambda text: [text])
     monkeypatch.setattr("app.routes.upload.vector_store.add_chunks", lambda chunks, source: ["id-1"])
