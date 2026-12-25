@@ -33,24 +33,22 @@ def test_query_length_is_bounded():#Defines the query-length validation test. | 
 
 
 def test_upload_indexes_extracted_chunks(monkeypatch):#Defines the successful upload test. | `tests/test_api.py` | Checks extraction, chunking, indexing, and response metadata
-    monkeypatch.setattr("app.routes.upload.embeddings.extract_text", lambda path: "document text")
-    monkeypatch.setattr("app.routes.upload.embeddings.chunk_text", lambda text: [text])
-    monkeypatch.setattr("app.routes.upload.vector_store.add_chunks", lambda chunks, source: ["id-1"])
+    monkeypatch.setattr("app.routes.upload.embeddings.extract_text", lambda path: "document text")#Replaces text extraction with fixed text. | `app/routes/upload.py` | Avoids reading and parsing real uploaded files
+    monkeypatch.setattr("app.routes.upload.embeddings.chunk_text", lambda text: [text])#Replaces chunking with one chunk containing the supplied text. | `embeddings.chunk_text` | Produces a predictable chunk count. monkeypatch.setattr("app.routes.upload.vector_store.add_chunks", lambda chunks, source: ["id-1"])#Replaces chunk indexing with a fixed ID. | `vector_store.add_chunks` | Prevents real database writes and verifies chunk storage arguments.
 
-    response = client.post(
-        "/upload/",
-        files={"file": ("../../guide.txt", b"document text", "text/plain")},
+    response = client.post(#Starts the upload HTTP request. | `/upload/` endpoint | Tests the multipart file-upload flow.
+        "/upload/",#Specifies the upload endpoint URL. | FastAPI application | Upload routes are registered beneath `/upload
+        files={"file": ("../../guide.txt", b"document text", "text/plain")},#| Supplies a multipart file named `../../guide.txt`. | `file` form field | Tests safe filename extraction and text upload handling.
     )
 
-    assert response.status_code == 200
-    assert response.json()["filename"] == "guide.txt"
-    assert response.json()["chunks_added"] == 1
+    assert response.status_code == 200#Asserts the upload succeeded. | HTTP response | Verifies `/upload/` returns HTTP `200`.
+    assert response.json()["filename"] == "guide.txt"#Checks the returned filename is stripped of its directory path. | JSON response | Confirms `../../guide.txt` becomes `guide.txt`.
+    assert response.json()["chunks_added"] == 1#Checks the response reports one indexed chunk. | JSON response | Confirms the mocked text was processed as one chunk.
 
-
-def test_upload_rejects_unsupported_file():
-    response = client.post(
-        "/upload/",
-        files={"file": ("guide.exe", b"not supported", "application/octet-stream")},
+def test_upload_rejects_unsupported_file():#Defines the unsupported-file test. | `tests/test_api.py` | Prevents unsupported formats from being uploaded
+    response = client.post(#Starts an upload request. | `/upload/` endpoint | Tests server-side file validation.
+        "/upload/",#Specifies the upload endpoint. | FastAPI application | Sends the file through the same route used for valid uploads.
+        files={"file": ("guide.exe", b"not supported", "application/octet-stream")},#Uploads an `.exe` file with binary content. | `file` multipart field | Simulates an unsupported executable upload.
     )
 
-    assert response.status_code == 415
+    assert response.status_code == 415#Asserts the unsupported media type was rejected. | HTTP response | `415` means the upload format is not supported.
